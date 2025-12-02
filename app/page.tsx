@@ -1,6 +1,11 @@
-import { signIn } from "@/auth";
+import { auth } from "@/auth";
+import SignIn from "@/components/SignIn";
+import SignOut from "@/components/SignOut";
 
-export default function HomePage() {
+
+export default async function HomePage() {
+    const session = await auth();
+
     return (
         <main className="min-h-screen flex flex-col bg-gradient-to-b from-[#E3E3E3] to-[#E3E3E3]">
             <header className="px-8 py-6 text-2xl font-semibold tracking-tight text-gray-900">
@@ -13,24 +18,30 @@ export default function HomePage() {
                         OAuth Demo
                     </h1>
 
-                    <p className="text-gray-500 mb-8">
-                        Sign in with your preferred provider
-                    </p>
-
-                    <form
-                        action={async () => {
-                            "use server";
-                            await signIn("github");
-                        }}
-                        className="flex justify-center"
-                    >
-                        <button
-                            type="submit"
-                            className="w-full rounded-lg py-3 text-white font-medium tracking-wide bg-[#1B3C53] hover:bg-[#1B3C53] transition-colors shadow-sm hover:shadow-md"
-                        >
-                            Sign in with GitHub
-                        </button>
-                    </form>
+                    {!session ? (
+                        <SignIn />
+                    ) : (
+                        <div className="space-y-4">
+                            {session.user?.image && (
+                                <img
+                                    src={session.user.image}
+                                    alt="Profile"
+                                    className="w-24 h-24 rounded-full mx-auto border-4 border-gray-200"
+                                />
+                            )}
+                            {session.user?.name && (
+                                <h2 className="text-xl font-semibold text-gray-900">
+                                    {session.user.name}
+                                </h2>
+                            )}
+                            {session.user?.email && (
+                                <p className="text-gray-600">
+                                    {session.user.email}
+                                </p>
+                            )}
+                            <SignOut />
+                        </div>
+                    )}
                 </div>
             </section>
         </main>
